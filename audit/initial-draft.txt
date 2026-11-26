@@ -1,0 +1,18 @@
+Initial design excerpt for comparison
+
+The draft used a shared Redis endpoint and checked GET before the slow operation.
+On a miss it wrote the result with:
+    CACHE.set(key, json.dumps(data))
+
+The draft's app service specified build and Redis connectivity but omitted
+CPU and memory caps. Nginx used a statically resolved upstream:
+    upstream app_pool { server app:8000; }
+
+The draft controller proposed:
+    if avg_cpu >= 50:
+        target = min(6, replicas + 1)
+    else:
+        target = max(2, replicas - 1)
+
+The draft used the cached data endpoint for sustained load. With a warm key
+and a simulated I/O delay on misses, that workload did not reliably exercise CPU.
